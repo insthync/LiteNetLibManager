@@ -46,7 +46,7 @@ namespace LiteNetLibManager
             RegisterClientPrefabReference(addressablePlayerPrefab);
             AddressablePlayerPrefab = addressablePlayerPrefab;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            Debug.Log($"[Client Prefabs] Registered {clientPrefabReferences.Count} prefab references without preloading assets.");
+            if (Manager.LogDev) Debug.Log($"[Client Prefabs] Registered {clientPrefabReferences.Count} prefab references without preloading assets.");
 #endif
         }
 
@@ -105,7 +105,7 @@ namespace LiteNetLibManager
 #endif
                 load.completion.TrySetResult(identity);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-                Debug.Log($"[Client Prefabs] Loaded {identity.name} ({hashAssetId}) on demand in {timer.Elapsed.TotalMilliseconds:F1} ms; {clientPrefabLoads.Count} requested prefabs.");
+                if (Manager.LogDev) Debug.Log($"[Client Prefabs] Loaded {identity.name} ({hashAssetId}) on demand in {timer.Elapsed.TotalMilliseconds:F1} ms; {clientPrefabLoads.Count} requested prefabs.");
 #endif
             }
             catch (Exception ex)
@@ -165,7 +165,7 @@ namespace LiteNetLibManager
                 }
                 ReleaseClientPrefabAfterDestruction(load.handle).Forget();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-                Debug.Log($"[Client Prefabs] Released idle prefab {id} and its unused pool.");
+                if (Manager.LogDev) Debug.Log($"[Client Prefabs] Released idle prefab {id} and its unused pool.");
 #endif
             }
         }
