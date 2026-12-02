@@ -291,6 +291,7 @@ namespace LiteNetLibManager
         private LogicUpdater _logicUpdater = null;
         private LiteNetLibRPC _ownerSyncRpc;
         private uint _interpTick;
+        private bool _extraDataChanged;
         public uint InitialInterpTick { get; private set; }
         public uint RenderTick => _interpTick - interpolationTicks;
 
@@ -363,18 +364,28 @@ namespace LiteNetLibManager
             ResetBuffersAndStates();
         }
 
+        /// <summary>
+        /// Call this when data written by `onWriteSyncBuffer` was changed, so it will be synced in the next tick even if the transform was not changed
+        /// </summary>
+        public void MarkExtraDataChanged()
+        {
+            _extraDataChanged = true;
+        }
+
         private void LogicUpdater_OnTick(LogicUpdater updater)
         {
             _interpTick++;
 
             TransformData transformData = _prevSyncData;
             bool changed =
+                _extraDataChanged ||
                 Vector3.Distance(transform.position, transformData.Position) > positionThreshold ||
                 HasRotationChanged(transform.eulerAngles, transformData.EulerAngles) ||
                 Vector3.Distance(transform.localScale, transformData.Scale) > scaleThreshold;
 
             if (!changed)
                 return;
+            _extraDataChanged = false;
 
             if (changed)
             {
